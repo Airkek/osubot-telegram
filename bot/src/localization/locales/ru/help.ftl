@@ -317,3 +317,7 @@ help-cmd-account =
 
 help-notes-morasooma =
     • Используйте {$prefix} link <код>, если привязка включена, или {$prefix} nick <ник> в остальных случаях.
+
+help-notes-morasooma_relax =
+    • Только osu!std Relax. Режим osurx используется независимо от сохранённого режима и флагов команды.
+    • Аккаунт общий с Morasooma. Используйте {$prefix} link <код> или {$prefix} nick <ник>, как для Morasooma.

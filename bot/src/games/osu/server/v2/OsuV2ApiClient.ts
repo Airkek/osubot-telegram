@@ -413,6 +413,10 @@ export abstract class OsuV2ApiClient implements IGameApi {
 
     protected async ensureAuthenticated(): Promise<void> {}
 
+    protected getRuleset(mode?: number): string {
+        return getRuleset(mode);
+    }
+
     private async getArrayBuffer(method: string, query?, retryAuthentication = true, rateLimitRetries = 0) {
         await this.ensureAuthenticated();
         await this.waitForRateLimit();
@@ -544,7 +548,7 @@ export abstract class OsuV2ApiClient implements IGameApi {
 
     async getUser(nickname: string, mode?: number): Promise<IGameUser> {
         const user = encodeURIComponent(`@${nickname}`);
-        const ruleset = mode !== undefined ? `/${getRuleset(mode)}` : "";
+        const ruleset = mode !== undefined ? `/${this.getRuleset(mode)}` : "";
         const data = await this.get(`/users/${user}${ruleset}`);
 
         if (data === undefined) {
@@ -559,7 +563,7 @@ export abstract class OsuV2ApiClient implements IGameApi {
 
     async getUserById(id: number | string, mode?: number): Promise<IGameUser> {
         const user = encodeURIComponent(String(id));
-        const ruleset = mode !== undefined ? `/${getRuleset(mode)}` : "";
+        const ruleset = mode !== undefined ? `/${this.getRuleset(mode)}` : "";
         const data = await this.get(`/users/${user}${ruleset}`);
 
         if (data === undefined) {
@@ -637,7 +641,7 @@ export abstract class OsuV2ApiClient implements IGameApi {
 
     async getUserRecentById(uid: number | string, mode: number, limit: number = 1): Promise<IGameScore> {
         const data = await this.get(`/users/${uid}/scores/recent`, {
-            mode: getRuleset(mode),
+            mode: this.getRuleset(mode),
             include_fails: true,
             limit,
         });
@@ -683,7 +687,7 @@ export abstract class OsuV2ApiClient implements IGameApi {
 
     async getUserTopById(uid: number | string, mode: number = 0, limit: number = 3): Promise<IGameScore[]> {
         const data = await this.get(`/users/${uid}/scores/best`, {
-            mode: getRuleset(mode),
+            mode: this.getRuleset(mode),
             limit,
         });
 
@@ -719,7 +723,7 @@ export abstract class OsuV2ApiClient implements IGameApi {
     ): Promise<IOsuV2Score> {
         if (mods !== undefined && mods.toExtendedMods().length === 0) {
             const data: BeatmapUserScores = await this.get(`/beatmaps/${beatmapId}/scores/users/${uid}/all`, {
-                ruleset: getRuleset(mode),
+                ruleset: this.getRuleset(mode),
             });
             if (!data) {
                 throw new NoScoresFoundError();
@@ -737,7 +741,7 @@ export abstract class OsuV2ApiClient implements IGameApi {
         }
 
         const query: Record<string, string | string[]> = {
-            mode: getRuleset(mode),
+            mode: this.getRuleset(mode),
         };
         if (mods !== undefined) {
             query["mods[]"] = mods.toAcronymList(true).filter((mod) => mod !== "CL");

@@ -14,6 +14,7 @@ import { Akatsuki } from "commands/modules/akatsuki/Akatsuki";
 import { AkatsukiAutoPilot } from "commands/modules/akatsuki-autopilot/AkatsukiAutoPilot";
 import { AkatsukiRelax } from "commands/modules/akatsuki-relax/AkatsukiRelax";
 import { Morasooma } from "commands/modules/morasooma/Morasooma";
+import { MorasoomaRelax } from "commands/modules/morasooma-relax/MorasoomaRelax";
 import { Bancho } from "commands/modules/bancho/Bancho";
 import { BeatLeader } from "commands/modules/beatleader/BeatLeader";
 import { Gatari } from "commands/modules/gatari/Gatari";
@@ -47,6 +48,7 @@ import { LinkServiceClient } from "infrastructure/link/LinkServiceClient";
 const DEFAULT_MODULE_BUILDERS: ModuleBuilderFunc[] = [
     (runtime) => new Bancho(runtime),
     (runtime) => (runtime.api.morasooma ? new Morasooma(runtime) : undefined),
+    (runtime) => (runtime.api.morasoomaRx ? new MorasoomaRelax(runtime) : undefined),
     (runtime) => new Gatari(runtime),
     (runtime) => new Ripple(runtime),
     (runtime) => new RippleRelax(runtime),

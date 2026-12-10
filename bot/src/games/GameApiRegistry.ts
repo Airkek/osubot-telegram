@@ -9,10 +9,12 @@ import { ScoreSaberApiClient } from "games/beatsaber/api/ScoreSaberApiClient";
 import { RippleRelaxApiClient } from "games/osu/server/ripple_based/ripple/RippleRelaxApiClient";
 
 import { MorasoomaApiClient } from "games/osu/server/morasooma/MorasoomaApiClient";
+import { MorasoomaRelaxApiClient } from "games/osu/server/morasooma/MorasoomaRelaxApiClient";
 import { IApiCredentials } from "games/IApiCredentials";
 
 class GameApiRegistry {
     readonly morasooma?: MorasoomaApiClient;
+    readonly morasoomaRx?: MorasoomaRelaxApiClient;
     readonly bancho: BanchoV2ApiClient;
     readonly gatari: GatariApiClient;
     readonly ripple: RippleApiClient;
@@ -30,6 +32,10 @@ class GameApiRegistry {
             credentials.morasoomaClientSecret?.trim()
         ) {
             this.morasooma = new MorasoomaApiClient(credentials.morasoomaClientId, credentials.morasoomaClientSecret);
+            this.morasoomaRx = new MorasoomaRelaxApiClient(
+                credentials.morasoomaClientId,
+                credentials.morasoomaClientSecret
+            );
         }
         this.gatari = new GatariApiClient();
         this.ripple = new RippleApiClient();

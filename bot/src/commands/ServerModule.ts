@@ -6,6 +6,7 @@ import { IGameApi } from "games/IGameApi";
 export class ServerModule extends Module {
     link: string;
     replayCommand?: string;
+    forcedMode?: number;
     api: IGameApi;
     db: IGameUserRepository;
     beatmapProvider?: IBeatmapProvider;

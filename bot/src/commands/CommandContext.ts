@@ -22,7 +22,7 @@ export class CommandContext {
 
     constructor(command: ServerCommand, ctx: IMessageContext, args: ICommandArgs) {
         this.ctx = ctx;
-        this.args = args;
+        this.args = command.module.forcedMode === undefined ? args : { ...args, mode: command.module.forcedMode };
         this.name = command.name;
         this.module = command.module;
         this.isPayload = !!ctx.messagePayload;

@@ -59,13 +59,14 @@ export class LeaderboardCommand extends ServerCommand {
         }
 
         const mods = context.args.mods.length === 0 ? undefined : new Mods(context.args.mods);
-        const result = await this.loadLeaderboard(context, chat.map.id, chat.map.mode, mods);
+        const mode = context.module.forcedMode ?? chat.map.mode;
+        const result = await this.loadLeaderboard(context, chat.map.id, mode, mods);
         const useCards = await context.ctx.preferCardsOutput();
         const snapshot = context.module.bot.leaderboards.create(
             context.ctx.chatId,
             context.module.name,
             chat.map.id,
-            chat.map.mode,
+            mode,
             mods,
             useCards,
             result

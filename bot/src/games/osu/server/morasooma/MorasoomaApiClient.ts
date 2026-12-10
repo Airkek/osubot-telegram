@@ -98,7 +98,7 @@ export class MorasoomaApiClient extends OsuV2ApiClient {
         }
 
         const data: { scores: IOsuV2Score[] } = await this.get(`/beatmaps/${beatmapId}/scores/users/${uid}/all`, {
-            ruleset: ["osu", "taiko", "fruits", "mania"][mode ?? 0],
+            ruleset: this.getRuleset(mode),
         });
         if (!data) {
             throw new NoScoresFoundError();

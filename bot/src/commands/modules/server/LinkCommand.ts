@@ -4,9 +4,10 @@ import { IGameUser } from "games/users/IGameUser";
 import { UserNotFoundError } from "core/errors/UserNotFoundError";
 import { InvalidLinkCodeError } from "core/errors/InvalidLinkCodeError";
 import { GameServerName } from "core/storage/GameServerName";
+import { IGameApi } from "games/IGameApi";
 
 export class LinkCommand extends ServerCommand {
-    constructor(module: ServerModule, server: GameServerName) {
+    constructor(module: ServerModule, server: GameServerName, masterApi?: IGameApi) {
         super(["link", "nick", "n", "дштл", "т", "тшсл"], module, async (self) => {
             const service = self.module.bot.linkService;
             let supported: boolean;
@@ -24,7 +25,7 @@ export class LinkCommand extends ServerCommand {
                 }
                 let user: IGameUser;
                 try {
-                    user = await self.module.api.getUser(self.args.nickname.join(" "));
+                    user = await (masterApi ?? self.module.api).getUser(self.args.nickname.join(" "));
                 } catch (error) {
                     if (error instanceof UserNotFoundError) {
                         await self.reply(self.ctx.tr("user-not-found"));
@@ -48,7 +49,7 @@ export class LinkCommand extends ServerCommand {
             let isRestricted: boolean;
             try {
                 const linked = await service.verifyCode(server, self.args.full[0]);
-                user = await self.module.api.getUserById(linked.userId);
+                user = await (masterApi ?? self.module.api).getUserById(linked.userId);
                 isRestricted = linked.isRestricted;
             } catch (error) {
                 const key =
