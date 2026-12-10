@@ -5,6 +5,7 @@ import { UserNotFoundError } from "../src/core/errors/UserNotFoundError";
 import { Mods } from "../src/games/osu/performance/Mods";
 import { GameApiRegistry } from "../src/games/GameApiRegistry";
 import { MorasoomaApiClient } from "../src/games/osu/server/morasooma/MorasoomaApiClient";
+import { MorasoomaRelaxApiClient } from "../src/games/osu/server/morasooma/MorasoomaRelaxApiClient";
 import { BanchoV2ApiClient } from "../src/games/osu/server/bancho/BanchoV2ApiClient";
 import { IOsuV2Score } from "../src/games/osu/server/v2/IOsuV2Score";
 import { formatUser } from "../src/presentation/templates/legacy-text/User";
@@ -63,6 +64,49 @@ function mockTokens() {
 }
 
 afterEach(() => jest.restoreAllMocks());
+
+describe("Morasooma Relax mode", () => {
+    test.each([undefined, 0, 1, 2, 3])("forces osurx for profiles when requested mode is %s", async (mode) => {
+        mockTokens();
+        const client = new MorasoomaRelaxApiClient(clientId, clientSecret);
+        const request = jest.fn<(...args: unknown[]) => Promise<unknown>>(async () => ({
+            data: { ...userData, playmode: "mania" },
+        }));
+        client.api.get = request as never;
+
+        expect((await client.getUser("player name", mode)).mode).toBe(0);
+        expect((await client.getUserById(130, mode)).mode).toBe(0);
+        expect(request.mock.calls.map(([url]) => url)).toEqual(["/users/%40player%20name/osurx", "/users/130/osurx"]);
+    });
+
+    test("forces osurx for top, recent and beatmap scores, including mod filters", async () => {
+        mockTokens();
+        const client = new MorasoomaRelaxApiClient(clientId, clientSecret);
+        const score = scoreData(7, ["RX"]);
+        const request = jest.fn<(url: string) => Promise<unknown>>(async (url) => ({
+            data: url.includes("/scores/users/")
+                ? url.includes("/all")
+                    ? { scores: [score] }
+                    : { score }
+                : url.startsWith("/scores/")
+                  ? score
+                  : [score],
+        }));
+        client.api.get = request as never;
+
+        expect((await client.getUserTopById(130, 3, 5))[0].api_score_id).toBe(7);
+        expect((await client.getUserRecentById(130, 2)).api_score_id).toBe(7);
+        expect((await client.getScoreByUid(130, 1782390, 1)).api_score_id).toBe(7);
+        expect((await client.getScoreByUid(130, 1782390, 3, new Mods("RX"))).api_score_id).toBe(7);
+        expect(request.mock.calls.map(([url]) => url)).toEqual([
+            "/users/130/scores/best?mode=osurx&limit=5",
+            "/users/130/scores/recent?mode=osurx&include_fails=true&limit=1",
+            "/scores/7?legacy_only=false",
+            "/beatmaps/1782390/scores/users/130?mode=osurx",
+            "/beatmaps/1782390/scores/users/130/all?ruleset=osurx",
+        ]);
+    });
+});
 
 describe("Morasooma OAuth authentication", () => {
     test("shares a lazy OAuth token between concurrent profile requests", async () => {

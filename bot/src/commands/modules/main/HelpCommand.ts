@@ -50,6 +50,7 @@ const formatPrefixes = (prefixes: string[]): string => {
 const OSU_SERVER_ORDER: string[] = [
     "bancho",
     "morasooma",
+    "morasooma_relax",
     "gatari",
     "ripple",
     "ripple_relax",
@@ -227,7 +228,7 @@ const buildServerListPage = (l: ILocalizer, modules: Module[], slugs: string[], 
             })
         );
     }
-    rows.push([button(l.tr("previous-page-button"), "home"), button(l.tr("home-page-button"), "home")]);
+    rows.push([button(l.tr("home-page-button"), "home")]);
     const keyboard = makeKeyboard(rows);
 
     return { text, keyboard };

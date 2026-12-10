@@ -278,3 +278,7 @@ help-cmd-account =
 
 help-notes-morasooma =
     • 启用绑定时使用 {$prefix} link <code>，否则使用 {$prefix} nick <用户名>。
+
+help-notes-morasooma_relax =
+    • 仅支持 osu!std Relax。无论保存的模式或命令参数是什么，始终使用 osurx。
+    • 与 Morasooma 共享账号。绑定方式相同：{$prefix} link <code> 或 {$prefix} nick <用户名>。

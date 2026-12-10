@@ -56,8 +56,10 @@ test.each([
 
     expect(banchoLogin).toHaveBeenCalledTimes(1);
     expect(Boolean(api.morasooma)).toBe(enabled);
+    expect(Boolean(api.morasoomaRx)).toBe(enabled);
     expect(runtime.modules.some((module) => module.name === "Bancho")).toBe(true);
     expect(runtime.modules.some((module) => module.name === "Morasooma")).toBe(enabled);
+    expect(runtime.modules.some((module) => module.name === "Morasooma!Relax")).toBe(enabled);
 
     const reply = jest.fn<IMessageContext["reply"]>(async () => {});
     const ctx = { reply, tr: (key: string) => key, isFromOwner: true } as unknown as IMessageContext;
@@ -65,6 +67,7 @@ test.each([
     const help = main.commands.find((command) => command.name === "help");
     await help.function(ctx, help, { full: ["osu_servers"] } as ICommandArgs);
     expect(reply.mock.calls[0][0].includes("Morasooma")).toBe(enabled);
+    expect(reply.mock.calls[0][0].includes("Morasooma!Relax — mx, ьч")).toBe(enabled);
 
     const admin = runtime.modules.find((module) => module.name === "Admin");
     const clear = admin.commands.find((command) => command.name === "clear");

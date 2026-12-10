@@ -317,3 +317,7 @@ help-cmd-account =
 
 help-notes-morasooma =
     • Use {$prefix} link <code> when linking is enabled, or {$prefix} nick <username> otherwise.
+
+help-notes-morasooma_relax =
+    • osu!std Relax only. Always uses osurx, regardless of the saved mode or command flags.
+    • Shares an account with Morasooma. Use {$prefix} link <code> or {$prefix} nick <username>, as for Morasooma.
